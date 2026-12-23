@@ -89,6 +89,23 @@ function products(){
  suggest()
 }
 function norm(s){return s.trim().toLowerCase().replaceAll('ё','е')}
+const aliases={
+ 'картофель':['картошка'],
+ 'помидор':['томат','помидоры','томаты'],
+ 'огурец':['огурцы'],
+ 'шампиньоны':['грибы'],
+ 'вешенки':['грибы'],
+ 'макароны':['паста','спагетти'],
+ 'сладкий перец':['болгарский перец'],
+ 'овсяные хлопья быстрого приготовления':['овсянка','геркулес'],
+ 'гречка':['гречневая крупа'],
+ 'морковь':['морковка'],
+ 'лук':['репчатый лук'],
+ 'кабачок':['кабачки']
+}
+function matchesProduct(product,query){
+ return [product,...(aliases[product]||[])].some(name=>norm(name).includes(query))
+}
 function suggest(){
  const query=norm(document.querySelector('input').value)
  const box=document.querySelector('#strict')
@@ -98,7 +115,7 @@ function suggest(){
  document.querySelector('#hint').textContent=box.disabled?'Сначала добавь продукты':'Считаем, что вода и соль есть дома'
  const tags=document.querySelector('#tags')
  tags.innerHTML=chosen.products.map((p,i)=>'<button class="tag" onclick="productAction(event,()=>{chosen.products.splice('+i+',1);suggest()})">'+p+' ×</button>').join('')
- const options=filters.products.map((p,i)=>norm(p).includes(query)&&!chosen.products.includes(p)?'<button onclick="productAction(event,()=>add('+i+'))">'+p+'</button>':'').filter(Boolean)
+ const options=filters.products.map((p,i)=>matchesProduct(p,query)&&!chosen.products.includes(p)?'<button onclick="productAction(event,()=>add('+i+'))">'+p+'</button>':'').filter(Boolean)
  document.querySelector('#choices').innerHTML=options.slice(0,query?options.length:10).join('')||'Ничего не найдено'
 }
 let lastProductClick
@@ -140,6 +157,11 @@ function score(r){
 }
 function meta(r){return r.minutes+' мин · '+r.difficulty+' сложность'}
 let showingSimilar=false
+function toggleShopping(){
+ chosen.strict=!chosen.strict
+ showingSimilar=!chosen.strict
+ results()
+}
 function switchList(similar){
  showingSimilar=similar
  results()
@@ -167,7 +189,11 @@ function results(top=0,random=false){
  let html=nav('preferences()')+'<h1>'+title+'</h1>'
  if(!exact.length) html+='<p>Точных совпадений нет</p>'
  html+='<button onclick="preferences()">Изменить фильтры</button>'
- if(chosen.strict) html+='<p>Без похода в магазин · <button class="link" onclick="products()">Изменить продукты</button></p>'
+ if(chosen.products.length){
+  const label=chosen.strict?'Всё-таки пойду в магазин, фигню предложил':'Нет, всё-таки останусь дома'
+  html+='<button class="link" onclick="products()">Изменить продукты</button>'
+  html+='<button class="lucky" onclick="toggleShopping()">'+label+'</button>'
+ }
  const similar=ranked.filter(x=>x.diff.length||x.miss.length)
  if(random && !exact.length) html+='<p>Для случайного выбора нужно точное совпадение.</p>'
 
