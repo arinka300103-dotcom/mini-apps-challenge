@@ -162,12 +162,16 @@ function results(top=0,random=false){
  }
  const cards=list=>list.map(({r,miss,diff})=>
  `<button class="panel" onclick="openRecipe(${r.id})"><span class="row"><img class="dish" src="${r.photo}" alt=""><span><b>${r.name}</b><small>${meta(r)}</small></span></span>${diff.length?'<small>Не совпадает: '+diff.join(', ')+'</small>':''}${miss.length?'<small>Нужно докупить: '+miss.join(', ')+'</small>':''}</button>`).join('')
- let html=nav('preferences()')+'<h1>'+(exact.length?'Вот что можно приготовить':'Точных совпадений нет')+'</h1><button onclick="preferences()">Изменить фильтры</button>'
+ if(!exact.length) showingSimilar=true
+ const title=(showingSimilar?'Похожие блюда на ':'Что приготовить на ')+meal.toLowerCase()+(showingSimilar?'':'?')
+ let html=nav('preferences()')+'<h1>'+title+'</h1>'
+ if(!exact.length) html+='<p>Точных совпадений нет</p>'
+ html+='<button onclick="preferences()">Изменить фильтры</button>'
  if(chosen.strict) html+='<p>Без похода в магазин · <button class="link" onclick="products()">Изменить продукты</button></p>'
  const similar=ranked.filter(x=>x.diff.length||x.miss.length)
  if(random && !exact.length) html+='<p>Для случайного выбора нужно точное совпадение.</p>'
 
- if(!exact.length) showingSimilar=true
+
  html+='<div class="chips">'
  if(exact.length) html+='<button aria-pressed="'+!showingSimilar+'" onclick="switchList(false)">Точные совпадения</button>'
  html+='<button aria-pressed="'+showingSimilar+'" onclick="switchList(true)">Похожие блюда</button></div>'
